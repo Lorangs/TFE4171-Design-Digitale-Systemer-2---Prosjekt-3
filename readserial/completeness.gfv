@@ -1,0 +1,20 @@
+// @lang=vli @ts=2
+
+completeness readserial;
+disable iff: (!reset_n); 
+inputs: reset_n, rxd;
+
+determination_requirements:
+  determined(valid);
+  if (valid) determined(data); endif;
+
+reset_property:
+  sva/readserial_tb_inst/ops/a_reset;
+property_graph:
+  sva/readserial_tb_inst/ops/a_reset -> sva/readserial_tb_inst/ops/a_read_byte;
+  sva/readserial_tb_inst/ops/a_reset -> sva/readserial_tb_inst/ops/a_stay_in_idle;
+  sva/readserial_tb_inst/ops/a_read_byte -> sva/readserial_tb_inst/ops/a_read_byte;
+  sva/readserial_tb_inst/ops/a_read_byte -> sva/readserial_tb_inst/ops/a_stay_in_idle;
+  sva/readserial_tb_inst/ops/a_stay_in_idle -> sva/readserial_tb_inst/ops/a_stay_in_idle;
+  sva/readserial_tb_inst/ops/a_stay_in_idle -> sva/readserial_tb_inst/ops/a_read_byte;
+end completeness;

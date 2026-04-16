@@ -1,0 +1,70 @@
+// @lang=sva @ts=2
+
+module jkff_property_suite(clk, j_i, k_i, q_o);
+
+input logic clk;
+input logic j_i,k_i;
+input logic q_o;
+
+// sequence definitions
+sequence s_j1_k1;
+	(j_i && k_i);
+endsequence
+
+sequence s_j1_k0;
+	(j_i && !k_i);
+endsequence
+
+sequence s_j0_k1;
+	(!j_i && k_i);
+endsequence
+
+sequence s_j0_k0;
+	(!j_i && !k_i);
+endsequence
+
+// property definitions
+property p_j1_k1; 
+    @(posedge clk) s_j1_k1 |=> (q_o != $past(q_o));
+endproperty
+
+property p_j1_k0;
+    @(posedge clk) s_j1_k0 |=> (q_o == 1);
+endproperty
+
+property p_j0_k1;
+    @(posedge clk) s_j0_k1 |=> (q_o == 0);
+endproperty
+
+property p_j0_k0;
+    @(posedge clk) s_j0_k0 |=> (q_o == $past(q_o));
+endproperty
+
+// make assertion on properties to be checked
+
+assert property (p_j1_k1) else
+  begin
+    $display("[%0t] ERROR: For J=1 and K=1, Q should toggle", $time);
+    $fatal(1);
+  end
+assert property (p_j1_k0) else
+  begin
+    $display("[%0t] ERROR: For J=1 and K=0, Q should be 1", $time);
+    $fatal(1);
+  end
+assert property (p_j0_k1) else
+  begin
+    $display("[%0t] ERROR: For J=0 and K=1, Q should be 0", $time);
+    $fatal(1);
+  end
+assert property (p_j0_k0) else
+  begin
+    $display("[%0t] ERROR: For J=0 and K=0, Q should remain unchanged", $time);
+    $fatal(1);
+  end
+
+endmodule
+
+// bind the verification IP to the design
+
+bind jkff jkff_property_suite jkff_property_suite_inst(.*);
